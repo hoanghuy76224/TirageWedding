@@ -1,0 +1,20 @@
+const CARD={...TG_SAMPLE,id:'tirage-wedding',template:'tirage',groom:'Hoàng Long',bride:'Minh Anh',groomParents:{father:'Nguyễn Văn Hùng',mother:'Trần Thị Mai'},brideParents:{father:'Lê Quang Minh',mother:'Phạm Thu Hà'},photos:['01.webp','04.webp','06.webp','07.webp','03.webp','05.webp','18.webp','19.webp','21.webp','22.webp'],groomPhoto:'15.webp',bridePhoto:'10.webp',rsvpOn:true,wishesOn:true,giftOn:true};
+const opts={mode:'sample',guestLabel:new URLSearchParams(location.search).get('to')||'Quý gia đình',guestSide:'trai',tgIntro:true,rsvpCfg:{count:false,more:false},wishes:[{name:'Chị Thảo',side:'gai',message:'Chúc hai em trăm năm hạnh phúc, sớm có tin vui nhé!'},{name:'Anh Tuấn',side:'trai',message:'Chúc mừng Long và Anh! Hẹn gặp hai bạn ở tiệc cưới.'}]};
+const view=document.getElementById('view');
+view.innerHTML=Tirage.article(CARD,opts)+Tirage.env(CARD,opts);
+const engine=Tirage.start(view,opts);
+document.getElementById('env-seal').addEventListener('click',()=>engine.open());
+const form=document.getElementById('rsvp-form');
+form.addEventListener('submit',e=>{e.preventDefault();const name=form.elements.name.value.trim(),attend=form.querySelector('[name=attend]:checked');const msg=form.querySelector('.rsvp-msg');if(!name||!attend){msg.textContent='Bạn điền tên và chọn tham dự giúp tụi mình nhé.';return;}msg.textContent='Cảm ơn bạn đã hồi âm ♥';});
+setInterval(()=>document.querySelectorAll('[data-cd]').forEach(el=>{const v=cdValues(+el.dataset.cd);el.querySelectorAll('[data-u]').forEach(b=>b.textContent=pad(v[+b.dataset.u]));}),1000);
+
+CARD.gifts=[{label:'Mừng cưới chú rể',bin:'970436',account:'',holder:'NGUYEN HOANG LONG'},{label:'Mừng cưới cô dâu',bin:'970436',account:'',holder:'LE MINH ANH'}];
+document.querySelectorAll('[data-gift]').forEach(b=>b.addEventListener('click',()=>openGift(CARD,opts)));
+const music=new Audio('music.mp3');music.loop=true;music.preload='none';
+const fab=document.createElement('div');fab.className='fab';fab.hidden=true;fab.innerHTML='<button id="music-toggle" aria-label="Bật nhạc nền" aria-pressed="false">♫</button><button id="rsvp-go" aria-label="Xác nhận tham dự">✉</button>';document.body.appendChild(fab);
+const musicButton=fab.querySelector('#music-toggle');
+const syncMusic=()=>{musicButton.setAttribute('aria-label',music.paused?'Bật nhạc nền':'Tắt nhạc nền');musicButton.setAttribute('aria-pressed',String(!music.paused));};
+musicButton.onclick=()=>{if(music.paused)music.play().then(syncMusic).catch(syncMusic);else{music.pause();syncMusic();}};
+fab.querySelector('#rsvp-go').onclick=()=>document.getElementById('tg-rsvp').scrollIntoView({behavior:'smooth'});
+document.getElementById('env-seal').addEventListener('click',()=>{fab.hidden=false;if(location.hash!=='#admin')music.play().then(syncMusic).catch(syncMusic);});
+addEventListener('hashchange',()=>{if(location.hash==='#admin'){music.pause();syncMusic();fab.hidden=true;}});
